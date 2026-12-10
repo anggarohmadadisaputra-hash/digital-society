@@ -1,108 +1,112 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Digital Society Index — Indonesia</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<style>
-:root{--bg:#f4f7fb;--panel:#fff;--ink:#17243a;--muted:#718096;--line:#e7edf5;--blue:#315efb;--cyan:#22b8cf;--violet:#805ad5;--green:#16a779;--orange:#f59e0b;--shadow:0 8px 30px rgba(28,49,83,.06)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif}button,select,input{font:inherit}.app{display:flex;min-height:100vh}.side{width:250px;background:#111d35;color:#dbe6fb;padding:27px 18px;display:flex;flex-direction:column;gap:28px;flex-shrink:0}.brand{display:flex;align-items:center;gap:11px;padding:0 8px}.logo{width:39px;height:39px;border-radius:13px;background:linear-gradient(135deg,#5c7cff,#22c3d6);display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px}.brand b{font:800 15px Manrope}.brand small{display:block;color:#8fa2c4;font-size:11px;margin-top:3px}.nav-label{font-size:10px;letter-spacing:1.5px;color:#7588aa;padding:0 11px;margin-bottom:-15px}.nav a{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:10px;color:#aebbd2;text-decoration:none;font-size:13px;margin:3px 0;cursor:pointer}.nav a.active,.nav a:hover{background:#243655;color:white}.nav .ico{width:19px;text-align:center;font-size:16px}.side-foot{margin-top:auto;background:#1c2b48;padding:14px;border-radius:13px;font-size:11px;color:#9eafca;line-height:1.6}.side-foot strong{display:block;color:#fff;font-size:12px;margin-bottom:4px}.main{flex:1;min-width:0;padding:30px 34px 42px;max-width:1700px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:25px}.eyebrow{color:var(--blue);font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase}.top h1{font:800 clamp(23px,3vw,31px) Manrope;margin:6px 0}.sub{color:var(--muted);font-size:13px}.top-right{display:flex;gap:10px;align-items:center}.pill{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:12px;color:#52627b}.filters{background:var(--panel);padding:15px 17px;border:1px solid var(--line);border-radius:16px;display:flex;gap:12px;align-items:end;flex-wrap:wrap;box-shadow:var(--shadow);margin-bottom:18px}.filter{display:flex;flex-direction:column;gap:6px;min-width:150px}.filter label{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.6px;text-transform:uppercase}.filter select,.search{border:1px solid var(--line);background:#f9fbfe;padding:10px 12px;border-radius:9px;color:var(--ink);outline:none;font-size:12px}.filter select:focus,.search:focus{border-color:#8ca4ff}.reset{background:#edf2ff;color:var(--blue);border:0;border-radius:9px;padding:10px 15px;font-size:12px;font-weight:700;cursor:pointer}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px 18px;box-shadow:var(--shadow);min-width:0}.kpi-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}.kpi-icon{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;font-size:15px}.kpi strong{display:block;font:800 26px Manrope;margin:12px 0 3px;letter-spacing:-.8px}.kpi small{color:var(--muted);font-size:10px}.blue{background:#edf1ff;color:#315efb}.cyan{background:#e8fbfd;color:#159bb1}.purple{background:#f2edff;color:#805ad5}.green{background:#e7f8f1;color:#15966d}.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin-bottom:16px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 19px;box-shadow:var(--shadow);min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:15px}.panel h3{font:700 14px Manrope;margin:0 0 5px}.panel p{margin:0;color:var(--muted);font-size:11px}.chartbox{height:270px;position:relative}.chartbox.tall{height:310px}.legend-note{font-size:10px;color:var(--muted)}.wide{margin-bottom:16px}.table-wrap{overflow:auto;max-height:410px}.table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}.table th{text-align:left;color:#7b899e;font-size:10px;text-transform:uppercase;letter-spacing:.5px;background:#f8fafd;position:sticky;top:0;padding:12px 11px}.table td{padding:11px;border-bottom:1px solid #eef2f7}.table tr:hover td{background:#f9fbff}.rank{font-weight:700;color:var(--blue)}.bar{height:6px;width:90px;background:#edf1f7;border-radius:8px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:7px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#5275ff,#20b9c8);border-radius:8px}.table-tools{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:13px 0}.search{min-width:220px}.footnote{font-size:10px;color:#8a98aa;line-height:1.6;margin-top:15px}.empty{padding:28px;text-align:center;color:var(--muted);font-size:12px}.mobile-head{display:none}
-@media(max-width:1100px){.side{width:210px}.main{padding:24px}.cards{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:760px){.app{display:block}.side{display:none}.main{padding:20px 14px}.mobile-head{display:flex;align-items:center;gap:9px;margin-bottom:20px}.top{align-items:flex-start;flex-direction:column}.top-right{width:100%}.filters{align-items:stretch}.filter{flex:1;min-width:135px}.cards{gap:9px}.kpi{padding:13px}.kpi strong{font-size:22px}.grid{grid-template-columns:1fr}.chartbox{height:245px}.panel{padding:15px}.search{min-width:0;width:100%}.table-tools{align-items:stretch;flex-direction:column}}
-</style></head>
-<body><div class="app">
-<aside class="side"><div class="brand"><div class="logo">DS</div><div><b>Digital Society</b><small>INDEX · INDONESIA</small></div></div>
-<div class="nav-label">MENU UTAMA</div><nav class="nav"><a class="active" href="#overview"><span class="ico">▦</span>Ringkasan Dashboard</a><a href="#trend"><span class="ico">⌁</span>Tren Nasional</a><a href="#regional"><span class="ico">◎</span>Analisis Wilayah</a><a href="#ranking"><span class="ico">≡</span>Peringkat Daerah</a></nav>
-<div class="side-foot"><strong>Indonesian Digital Society Index</strong>Dashboard eksplorasi data indeks masyarakat digital Indonesia periode 2022–2025.</div></aside>
-<main class="main"><div class="mobile-head"><div class="logo">DS</div><b>Digital Society Index</b></div>
-<header class="top" id="overview"><div><div class="eyebrow">Data insight · Indonesia</div><h1>Digital Society Index</h1><div class="sub">Memahami perkembangan masyarakat digital Indonesia melalui data 2022–2025.</div></div><div class="top-right"><div class="pill">✦ 12 dataset Excel · 3 tingkat wilayah</div></div></header>
-<section class="filters">
-<div class="filter"><label>Tahun</label><select id="year"><option value="all">Semua tahun</option></select></div>
-<div class="filter"><label>Tingkat wilayah</label><select id="level"><option value="all">Semua tingkat</option><option>Nasional</option><option>Provinsi</option><option>Kabupaten/Kota</option></select></div>
-<div class="filter"><label>Provinsi</label><select id="province"><option value="all">Seluruh provinsi</option></select></div>
-<div class="filter"><label>Indikator utama</label><select id="metric"></select></div>
-<button class="reset" id="reset">↺ Reset filter</button>
-</section>
-<section class="cards">
-<div class="kpi"><div class="kpi-top">Rata-rata indeks terpilih <span class="kpi-icon blue">◈</span></div><strong id="avg">—</strong><small id="avgNote">Berdasarkan filter aktif</small></div>
-<div class="kpi"><div class="kpi-top">Nilai tertinggi <span class="kpi-icon cyan">↗</span></div><strong id="max">—</strong><small id="maxNote">Wilayah dengan indeks tertinggi</small></div>
-<div class="kpi"><div class="kpi-top">Jumlah wilayah <span class="kpi-icon purple">◎</span></div><strong id="count">—</strong><small id="countNote">Data yang sedang ditampilkan</small></div>
-<div class="kpi"><div class="kpi-top">Jumlah dataset <span class="kpi-icon green">▤</span></div><strong>12</strong><small>File Excel sumber yang dimuat</small></div>
-</section>
-<section class="grid" id="trend"><div class="panel"><div class="panel-head"><div><h3>Perkembangan indeks per tahun</h3><p>Perbandingan nilai rata-rata berdasarkan tahun dan tingkat wilayah</p></div></div><div class="chartbox"><canvas id="trendChart"></canvas></div></div>
-<div class="panel"><div class="panel-head"><div><h3>Komposisi pilar digital</h3><p>Rata-rata empat pilar pada data terpilih</p></div></div><div class="chartbox"><canvas id="pillarChart"></canvas></div></div></section>
-<section class="grid" id="regional"><div class="panel"><div class="panel-head"><div><h3>Perbandingan antarwilayah</h3><p>10 wilayah dengan nilai indikator tertinggi pada filter aktif</p></div></div><div class="chartbox tall"><canvas id="regionChart"></canvas></div></div>
-<div class="panel"><div class="panel-head"><div><h3>Profil indikator</h3><p>Rata-rata subpilar yang tersedia pada data terpilih</p></div></div><div class="chartbox tall"><canvas id="subChart"></canvas></div></div></section>
-<section class="panel wide" id="ranking"><div class="panel-head"><div><h3>Eksplorasi data wilayah</h3><p>Gunakan pencarian untuk menemukan provinsi atau kabupaten/kota tertentu.</p></div></div>
-<div class="table-tools"><input id="search" class="search" placeholder="Cari nama wilayah..."><span class="legend-note" id="tableCount"></span></div>
-<div class="table-wrap"><table class="table"><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
-<div class="footnote">Catatan: Data ditampilkan sesuai isi 12 file Excel yang disediakan. Perbedaan nama indikator antartahun dipertahankan mengikuti struktur sumber; nilai kosong tidak dihitung sebagai nol. Rata-rata mengikuti cakupan data setelah filter diterapkan.</div></section>
-<div class="footnote">Sumber: Indonesian Digital Society Index — file Excel yang diunggah pengguna. Dashboard berjalan di browser dan menggunakan Chart.js dari CDN.</div>
-</main></div>
-<script>
-let DB, records=[], charts={};
-const $=id=>document.getElementById(id);
-const clean=s=>String(s??'').replace(/\s+/g,' ').trim();
-const num=v=>typeof v==='number'&&Number.isFinite(v)?v:(v!==null&&v!==''&&Number.isFinite(Number(v))?Number(v):null);
-const preferred=['Indeks Masyarakat Digital','Pilar Infratrukstur dan Ekosistem','Pilar Infrastruktur dan Ekosistem','Pilar Keterampilan Digital','Pilar Literasi Digital','Pilar Pemberdayaan','Pilar Pekerjaan'];
-function metricCols(){
- const keys=[...new Set(records.flatMap(r=>Object.keys(r)))];
- return keys.filter(k=>/^(Indeks Masyarakat Digital|Pilar )/.test(k)&&records.some(r=>num(r[k])!==null));
-}
-function getMetric(r){return num(r[$('metric').value]);}
-function filtered(){
- const y=$('year').value,l=$('level').value,p=$('province').value;
- return records.filter(r=>(y==='all'||String(r.Tahun)===y)&&(l==='all'||r.Tingkat===l)&&(p==='all'||r.Provinsi===p)&&getMetric(r)!==null);
-}
-function avg(a){let v=a.filter(x=>x!==null&&Number.isFinite(x));return v.length?v.reduce((s,x)=>s+x,0)/v.length:null}
-function fmt(v){return v===null?'—':v.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})}
-function baseOpts(horizontal=false){return {responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{usePointStyle:true,boxWidth:7,font:{family:'DM Sans',size:10}}}},scales:{x:{grid:{display:false},ticks:{font:{family:'DM Sans',size:10},color:'#7b899e'}},y:{grid:{color:'#edf1f6'},ticks:{font:{family:'DM Sans',size:10},color:'#7b899e'}}}}}
-function draw(id,type,data,options){if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),{type,data,options});}
-function update(){
- const rows=filtered(), vals=rows.map(getMetric).filter(v=>v!==null), mean=avg(vals);
- $('avg').textContent=fmt(mean);$('count').textContent=rows.length.toLocaleString('id-ID');
- const best=[...rows].sort((a,b)=>getMetric(b)-getMetric(a))[0];
- $('max').textContent=best?fmt(getMetric(best)):'—';$('maxNote').textContent=best?(best.Wilayah||best.Provinsi||''):'Tidak ada data';
- $('avgNote').textContent=$('metric').value+' · '+vals.length+' nilai valid';
- $('countNote').textContent=[...new Set(rows.map(r=>r.Wilayah))].length+' nama wilayah unik';
- const years=['2022','2023','2024','2025'];
- const levels=['Nasional','Provinsi','Kabupaten/Kota'];
- const datasets=levels.map((lev,i)=>({label:lev,data:years.map(y=>avg(records.filter(r=>String(r.Tahun)===y&&r.Tingkat===lev&&($('province').value==='all'||r.Provinsi===$('province').value)).map(getMetric).filter(v=>v!==null))),borderColor:['#315efb','#22b8cf','#805ad5'][i],backgroundColor:['#315efb','#22b8cf','#805ad5'][i],tension:.35,spanGaps:true,pointRadius:3}));
- draw('trendChart','line',{labels:years,datasets}, {...baseOpts(),plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:7,font:{size:10}}}}});
- const pillars=preferred.slice(1).filter(k=>rows.some(r=>num(r[k])!==null));
- const pvals=pillars.map(k=>avg(rows.map(r=>num(r[k])).filter(v=>v!==null)));
- draw('pillarChart','bar',{labels:pillars.map(k=>k.replace('Pilar ','').replace('Infratrukstur','Infrastruktur')),datasets:[{data:pvals,backgroundColor:['#315efb','#22b8cf','#805ad5','#16a779'],borderRadius:6}]},{...baseOpts(),indexAxis:'y',plugins:{legend:{display:false}}});
- const top=[...rows].sort((a,b)=>getMetric(b)-getMetric(a)).slice(0,10).reverse();
- draw('regionChart','bar',{labels:top.map(r=>r.Wilayah||r.Provinsi),datasets:[{data:top.map(getMetric),backgroundColor:'#5275ff',borderRadius:5}]},{...baseOpts(),indexAxis:'y',plugins:{legend:{display:false}}});
- const subs=[...new Set(rows.flatMap(r=>Object.keys(r).filter(k=>k.startsWith('Subpilar '))))].filter(k=>rows.some(r=>num(r[k])!==null));
- const subvals=subs.map(k=>avg(rows.map(r=>num(r[k])).filter(v=>v!==null)));
- draw('subChart','bar',{labels:subs.map(k=>k.replace('Subpilar ','').replace('Digital ','').slice(0,27)),datasets:[{data:subvals,backgroundColor:'#20b9c8',borderRadius:5}]},{...baseOpts(),indexAxis:'y',plugins:{legend:{display:false}}});
- renderTable(rows);
-}
-function renderTable(rows){
- const q=$('search').value.toLowerCase();
- const shown=rows.filter(r=>clean(r.Wilayah||r.Provinsi).toLowerCase().includes(q)).sort((a,b)=>getMetric(b)-getMetric(a)).slice(0,250);
- $('thead').innerHTML='<tr><th>#</th><th>Tahun</th><th>Tingkat</th><th>Provinsi</th><th>Wilayah</th><th>Indeks</th><th>Visual</th></tr>';
- $('tbody').innerHTML=shown.map((r,i)=>{let v=getMetric(r);return `<tr><td class="rank">${i+1}</td><td>${r.Tahun??'—'}</td><td>${r.Tingkat}</td><td>${r.Provinsi??'—'}</td><td><b>${r.Wilayah??'—'}</b></td><td><b>${fmt(v)}</b></td><td><span class="bar"><i style="width:${Math.max(0,Math.min(100,v))}%"></i></span></td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Tidak ada data yang cocok dengan filter.</td></tr>';
- $('tableCount').textContent=`Menampilkan ${shown.length} dari ${rows.length} baris · maksimum 250 baris`;
-}
-async function init(){
- const res=await fetch('data.json');DB=await res.json();records=DB.records;
- const years=[...new Set(records.map(r=>r.Tahun).filter(Boolean))].sort();
- years.forEach(y=>$('year').insertAdjacentHTML('beforeend',`<option value="${y}">${y}</option>`));
- const provinces=[...new Set(records.map(r=>r.Provinsi).filter(p=>p&&p!=='Indonesia'))].sort();
- provinces.forEach(p=>$('province').insertAdjacentHTML('beforeend',`<option>${p}</option>`));
- const metrics=metricCols();
- const first=metrics.find(k=>k.trim()==='Indeks Masyarakat Digital')||metrics[0];
- metrics.sort((a,b)=>{let ia=preferred.indexOf(a),ib=preferred.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)});
- metrics.forEach(m=>$('metric').insertAdjacentHTML('beforeend',`<option value="${m}">${m}</option>`));
- $('metric').value=first;
- ['year','level','province','metric'].forEach(id=>$(id).addEventListener('change',update));
- $('search').addEventListener('input',()=>renderTable(filtered()));
- $('reset').addEventListener('click',()=>{$('year').value='all';$('level').value='all';$('province').value='all';$('metric').value=first;$('search').value='';update()});
- update();
-}
-init().catch(e=>{document.querySelector('.main').insertAdjacentHTML('afterbegin','<div class="panel">Gagal memuat data.json. Jalankan melalui server lokal (misalnya Live Server), bukan membuka file HTML langsung.</div>');console.error(e)});
-</script></body></html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital Society Index 2022–2025 | KOMDIGI</title>
+<meta name="description" content="Dashboard pemetaan perkembangan masyarakat digital Indonesia: indeks nasional, provinsi, dan kabupaten/kota 2022–2025.">
+<meta name="theme-color" content="#0B1428">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+
+<aside class="sidebar" aria-label="Navigasi utama">
+  <div class="brand-side">
+    <span class="logo-box logo-side" data-logo="komdigi"></span>
+    <span class="logo-box logo-side ut" data-logo="teknokrat"></span>
+  </div>
+  <nav class="side-nav">
+    <a href="#top" class="active" data-nav>Peta &amp; Detail</a>
+    <a href="#ranking" data-nav>Ranking Wilayah</a>
+    <a href="#indikator" data-nav>Indikator</a>
+    <a href="#tentang" data-nav>Tentang Data</a>
+  </nav>
+  <p class="side-foot">Digital Society Index<br>2022–2025</p>
+</aside>
+
+<div class="shell">
+<header class="top" id="top">
+  <div class="top-brand">
+    <div class="logos">
+      <span class="logo-box logo-lg" data-logo="komdigi"></span>
+      <span class="logo-box logo-lg ut" data-logo="teknokrat"></span>
+    </div>
+    <div>
+      <p class="eyebrow">Digital Society Index · 2022–2025</p>
+      <h1>Indonesia Digital Landscape</h1>
+      <p class="sub">Dashboard pemetaan perkembangan masyarakat digital Indonesia.</p>
+    </div>
+  </div>
+  <div class="search" role="search">
+    <label class="sr" for="q">Cari provinsi atau kabupaten/kota</label>
+    <input id="q" type="search" placeholder="Cari provinsi atau kab/kota…" autocomplete="off" aria-controls="qres">
+    <ul id="qres" class="qres" hidden></ul>
+  </div>
+</header>
+
+<main id="main">
+  <section class="kpis" id="kpis" aria-live="polite"></section>
+
+  <section class="grid-main">
+    <article class="card map-card">
+      <div class="toolbar">
+        <nav class="crumbs" id="crumbs" aria-label="Navigasi wilayah"></nav>
+        <div class="controls">
+          <div class="seg" id="years" role="group" aria-label="Pilih tahun"></div>
+        </div>
+      </div>
+      <div class="chips" id="metrics" role="group" aria-label="Pilih indikator peta"></div>
+      <div class="map-wrap" id="mapwrap">
+        <div class="map-msg" id="mapmsg">Memuat peta…</div>
+        <svg id="map" role="group" aria-label="Peta interaktif Indonesia"></svg>
+        <div class="zoom">
+          <button id="zin" aria-label="Perbesar">+</button>
+          <button id="zout" aria-label="Perkecil">−</button>
+          <button id="zreset" aria-label="Kembali ke wilayah terpilih" title="Reset tampilan">⤢</button>
+        </div>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </article>
+
+    <article class="card detail-card" id="detail" aria-live="polite"></article>
+  </section>
+
+  <section class="grid-sub">
+    <article class="card" id="ranking">
+      <div class="card-h">
+        <h2 id="rank-title">Ranking wilayah</h2>
+        <div class="seg seg-sm" id="rank-scope" role="group" aria-label="Cakupan ranking" hidden></div>
+      </div>
+      <p class="muted small" id="rank-sub"></p>
+      <div class="rank-list" id="ranklist"></div>
+    </article>
+    <article class="card" id="indikator">
+      <div class="card-h"><h2>Indikator subpilar</h2></div>
+      <p class="muted small" id="ind-sub"></p>
+      <div id="indlist"></div>
+    </article>
+  </section>
+
+  <section class="card about" id="tentang">
+    <h2>Tentang data</h2>
+    <ul>
+      <li>Sumber: berkas Indeks Masyarakat Digital Indonesia (nasional, provinsi, kabupaten/kota) tahun 2022–2025.</li>
+      <li>Mulai 2025, pilar <em>Keterampilan Digital</em> bernama <em>Literasi Digital</em> dan susunan subpilar berubah; bandingkan antartahun dengan hati-hati. Perbandingan antartahun paling aman pada indeks dan pilar.</li>
+      <li>Pada data 2022 hanya terdapat 34 provinsi (belum ada pemekaran Papua); nilai “Papua” 2022 mencakup wilayah Papua sebelum pemekaran. Pada file sumber 2023, DKI Jakarta tidak tercantum.</li>
+      <li>Batas wilayah: BPS/OCHA (HDX), berlaku 1 April 2020, disederhanakan; empat provinsi baru di Papua disusun dari batas kabupatennya. Lisensi CC BY 3.0 IGO.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <span class="logo-box logo-foot" data-logo="komdigi"></span>
+  <span class="logo-box logo-foot ut" data-logo="teknokrat"></span>
+  <p><strong>Digital Society Index 2022–2025</strong> · Kementerian Komunikasi dan Digital Republik Indonesia (KOMDIGI)</p>
+</footer>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
