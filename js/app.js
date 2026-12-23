@@ -6,14 +6,14 @@ const METRICS = [
   { k: 'i', label: 'Indeks' }, { k: '0', label: 'Infrastruktur' },
   { k: '1', label: 'Keterampilan / Literasi' }, { k: '2', label: 'Pemberdayaan' }, { k: '3', label: 'Pekerjaan' }
 ];
-const LOGOS = { komdigi: ['assets/logo-komdigi.png', 'Logo KOMDIGI – Kementerian Komunikasi dan Digital Republik Indonesia', 'KOMDIGI'], teknokrat: ['assets/logo-teknokrat.png', 'Logo Universitas Teknokrat Indonesia', 'UTI'] };
+const LOGOS = { komdigi: ['assets/logo-komdigi-h.png', 'Logo KOMDIGI – Kementerian Komunikasi dan Digital Republik Indonesia', 'KOMDIGI'], teknokrat: ['assets/logo-teknokrat.png', 'Logo Universitas Teknokrat Indonesia', 'UTI'] };
 const $ = (s, r = document) => r.querySelector(s);
 const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (v, d = 2) => v == null ? '–' : v.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
 const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v));
 
-const S = { year: 2025, metric: 'i', level: 'nat', prov: null, kab: null, scope: 'prov', rkq: '' };
+const S = { year: 2025, metric: 'i', level: 'nat', page: 'dash', prov: null, kab: null, scope: 'prov', rkq: '' };
 let D = {};            // data
 const geoCache = {};   // kab geojson per provinsi
 let draw = null;       // state of map
@@ -24,6 +24,10 @@ function mountLogos() {
     const [src, alt, ph] = LOGOS[b.dataset.logo]; const img = new Image(); img.alt = alt;
     img.onerror = () => { b.innerHTML = `<span class="logo-ph" role="img" aria-label="${alt}">${ph}</span>`; };
     img.src = src; b.appendChild(img);
+    const l = new Image(); l.alt = alt; img.className = 'on-dark'; l.className = 'on-light';
+    if (b.dataset.logo === 'komdigi') l.src = src.replace('.png', '-light.png');
+    else { l.src = src; img.src = src.replace('.png', '-dark.png'); }
+    b.appendChild(l);
   });
 }
 
@@ -71,11 +75,9 @@ function geomToPath(g) {
 }
 
 /* ---------- color scale ---------- */
-const STOPS = ['#1c3f6e', '#2569a8', '#2f9be0', '#38BDF8', '#9fe0ff'].map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
 function color(t) {
-  t = Math.max(0, Math.min(1, t)); const p = t * (STOPS.length - 1), i = Math.min(STOPS.length - 2, Math.floor(p)), f = p - i;
-  const c = STOPS[i].map((a, k) => Math.round(a + (STOPS[i + 1][k] - a) * f));
-  return `rgb(${c})`;
+  t = Math.max(0, Math.min(1, t)); const p = t * 4, i = Math.min(3, Math.floor(p)), f = p - i;
+  return `color-mix(in srgb, var(--s${i + 1}) ${Math.round(f * 100)}%, var(--s${i}))`;
 }
 
 /* ---------- map ---------- */
@@ -232,25 +234,54 @@ function focusMap() {
   fitTo(M.bbProv[S.prov]);
 }
 
+/* ---------- filter peta ---------- */
+const isleOf = c => { const v = $('#f-isle').value; return !v || v.split(',').some(p => c.startsWith(p)); };
+function applyFilter() {
+  const min = +$('#f-min').value; $('#f-out').value = min;
+  const hide = (rec, code) => !isleOf(code) || (min > 0 && !(val(rec, S.year, S.metric) >= min));
+  D.provList.forEach(p => M.paths[p.code].classList.toggle('dim', S.level === 'nat' && hide(p, p.code)));
+  Object.entries(M.kpaths).forEach(([id, el]) => el.classList.toggle('dim', hide(D.kabById[id], D.kabById[id].prov)));
+}
+function fitIsle() {
+  const b = Object.keys(M.bbProv).filter(isleOf).map(c => M.bbProv[c]);
+  fitTo([0, 1, 2, 3].map(i => (i < 2 ? Math.min : Math.max)(...b.map(x => x[i]))));
+}
+function initFilter() {
+  $('#f-isle').onchange = () => { if (S.level !== 'nat') go('nat'); applyFilter(); setTimeout(fitIsle, 30); };
+  $('#f-min').oninput = applyFilter;
+  $('#f-clear').onclick = () => { $('#f-isle').value = ''; $('#f-min').value = 0; applyFilter(); focusMap(); };
+}
+
 /* ---------- routing ---------- */
 function go(level, prov, kab) {
-  const q = `?y=${S.year}&m=${S.metric}`;
+  const q = `?y=${S.year}&m=${S.metric}&p=${S.page}`;
   location.hash = level === 'nat' ? '#/' + q : level === 'prov' ? `#/prov/${prov}${q}` : `#/kab/${prov}/${kab}${q}`;
 }
+const PAGES = ['dash', 'statistik', 'ranking', 'indikator', 'tentang'];
+function showPage() {
+  document.querySelectorAll('[data-page]').forEach(e => e.hidden = e.dataset.page !== S.page);
+  $('#filterbar').hidden = S.page === 'tentang';
+  document.querySelectorAll('[data-nav]').forEach(a => { const on = a.dataset.nav === S.page; a.classList.toggle('active', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+}
+function openPage(p) { S.page = p; reroute(); }
 function parseHash() {
   const [path, qs] = location.hash.replace(/^#/, '').split('?'); const seg = path.split('/').filter(Boolean);
   const q = new URLSearchParams(qs || ''); const y = +q.get('y'), m = q.get('m');
   if (YEARS.includes(y)) S.year = y; if (METRICS.some(x => x.k === m)) S.metric = m;
   S.level = 'nat'; S.prov = null; S.kab = null;
+  S.page = PAGES.includes(q.get('p')) ? q.get('p') : 'dash';
   if (seg[0] === 'prov' && D.prov[seg[1]]) { S.level = 'prov'; S.prov = seg[1]; }
   else if (seg[0] === 'kab' && D.kabById[seg[2]]) { S.level = 'kab'; S.prov = seg[1]; S.kab = seg[2]; }
 }
 async function onRoute(first) {
-  const prevProv = S.prov, prevLevel = S.level; parseHash();
+  const prevProv = S.prov, prevLevel = S.level, prevPage = S.page; parseHash(); showPage();
+  if (S.page !== prevPage) window.scrollTo({ top: 0, behavior: 'instant' });
   renderControls();
   if (S.prov !== prevProv || first) await drawKab(S.level === 'nat' ? null : S.prov);
   colorize(); renderCrumbs(); renderKPIs(); renderDetail(); renderRanking(); renderIndicators();
-  if (first || S.prov !== prevProv || S.level !== prevLevel || S.level === 'kab') focusMap();
+  if (first || S.prov !== prevProv || S.level !== prevLevel || S.level === 'kab' || (S.page === 'dash' && prevPage !== 'dash')) focusMap();
+  applyFilter();
+  document.dispatchEvent(new CustomEvent('dsi:render', { detail: { S, D, YEARS, val, ranked, fmt, sgn, esc, go, nameOf, cur: curRec, nat: natRec, pillar: pillarName, scope: () => S.prov ? D.kabByProv[S.prov] : D.kabAll } }));
   document.title = `${S.level === 'nat' ? 'Indonesia' : curRec().name || curRec().n} – Digital Society Index ${S.year} | KOMDIGI`;
 }
 const curRec = () => S.level === 'nat' ? natRec() : S.level === 'prov' ? D.prov[S.prov] : D.kabById[S.kab];
@@ -314,14 +345,14 @@ function trendChart(series) {
   let g = '';
   for (let t = lo; t <= hi; t += step) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${t}</text>`;
   YEARS.forEach((y, i) => g += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" class="${y === S.year ? 'yr-on' : ''}">${y}</text>`);
-  const sty = [{ c: '#38BDF8', w: 3 }, { c: '#F1F5F9', w: 2 }, { c: '#A9B8CC', w: 2, dash: '5 4' }];
+  const sty = [{ c: 'var(--blue)', w: 3 }, { c: 'var(--text)', w: 2 }, { c: 'var(--muted)', w: 2, dash: '5 4' }];
   series.forEach((s, si) => {
     const st = sty[si]; let d = '', pen = false;
     YEARS.forEach((y, i) => { const v = val(s.rec, y, S.metric); if (v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${X(i)},${Y(v)}`; pen = true; });
     g += `<path d="${d}" fill="none" stroke="${st.c}" stroke-width="${st.w}" ${st.dash ? `stroke-dasharray="${st.dash}"` : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
     YEARS.forEach((y, i) => {
       const v = val(s.rec, y, S.metric); if (v == null) return;
-      g += `<circle class="pt" data-y="${y}" cx="${X(i)}" cy="${Y(v)}" r="${y === S.year ? 6 : 4}" fill="${y === S.year ? st.c : '#14233D'}" stroke="${st.c}" stroke-width="2"><title>${esc(s.name)} ${y}: ${fmt(v)}</title></circle>`;
+      g += `<circle class="pt" data-y="${y}" cx="${X(i)}" cy="${Y(v)}" r="${y === S.year ? 6 : 4}" fill="${y === S.year ? st.c : 'var(--surface)'}" stroke="${st.c}" stroke-width="2"><title>${esc(s.name)} ${y}: ${fmt(v)}</title></circle>`;
       if (si === 0) g += `<text class="vl" x="${X(i)}" y="${Y(v) - 11}" text-anchor="middle">${fmt(v)}</text>`;
     });
   });
@@ -351,10 +382,10 @@ function renderDetail() {
     ${vNow == null && S.level !== 'nat' ? `<div class="nodata-box">Data ${esc(nameOf(r))} untuk ${S.year} tidak tersedia pada berkas sumber. Pilih tahun lain.</div>` : ''}
     <div class="sec"><h3>Tren ${esc(S.metric === 'i' ? 'indeks' : 'pilar')} 2022–2025</h3>${trendChart(series)}</div>
     ${vNow != null || S.level === 'nat' ? `<div class="sec"><h3>Pilar ${S.year}</h3>${barRows(r, { label: parentLabel }, pills, S.year)}
-    ${par ? `<p class="legend-line"><i></i>Penanda putih = ${esc(parentLabel)}</p>` : ''}</div>` : ''}
-    ${S.level === 'prov' ? `<div class="sec"><button class="btn" id="toRank">Lihat ${D.kabByProv[S.prov].length} kab/kota ↓</button></div>` : ''}`;
+    ${par ? `<p class="legend-line"><i></i>Penanda tegak = ${esc(parentLabel)}</p>` : ''}</div>` : ''}
+    ${S.level === 'prov' ? `<div class="sec"><button class="btn" id="toRank">Lihat ${D.kabByProv[S.prov].length} kab/kota</button></div>` : ''}`;
   const up = $('#up'); if (up) up.onclick = () => S.level === 'kab' ? go('prov', S.prov) : go('nat');
-  const tr = $('#toRank'); if (tr) tr.onclick = () => $('#ranking').scrollIntoView({ behavior: 'smooth' });
+  const tr = $('#toRank'); if (tr) tr.onclick = () => openPage('ranking');
   $('#detail').querySelectorAll('.pt').forEach(c => c.onclick = () => { S.year = +c.dataset.y; reroute(); });
 }
 
@@ -380,7 +411,7 @@ function renderRanking() {
   const mk = (x, i, nv) => {
     const v = val(x, y, m), b = el('button', 'rk' + (x === own ? ' me' : ''));
     b.innerHTML = `<span class="n">${nv ? '–' : i + 1}</span><span class="nm">${esc(nameOf(x))}${isK(x) && S.level === 'nat' ? `<small>${esc(x.pname)}</small>` : ''}</span><span class="mini"><i style="width:${v == null ? 0 : Math.min(100, v)}%"></i></span><span class="vv">${nv ? 'n/a' : fmt(v)}</span>`;
-    b.onclick = () => isK(x) ? go('kab', x.prov, x.id) : go('prov', x.code);
+    b.onclick = () => { S.page = 'dash'; isK(x) ? go('kab', x.prov, x.id) : go('prov', x.code); };
     return b;
   };
   const draw = () => {
@@ -397,7 +428,7 @@ function renderRanking() {
 function renderIndicators() {
   const r = curRec(), y = S.year, par = chain()[1], subs = D.index.meta[y].subs;
   const parN = par ? nameOf(par) : null;
-  $('#ind-sub').textContent = `${nameOf(r)} · ${y}${parN ? ` · penanda putih = ${parN}` : ''}`;
+  $('#ind-sub').textContent = `${nameOf(r)} · ${y}${parN ? ` · penanda tegak = ${parN}` : ''}`;
   const rec = r.y[y];
   if (!rec) { $('#indlist').innerHTML = `<div class="nodata-box">Data subpilar ${esc(nameOf(r))} tahun ${y} tidak tersedia pada berkas sumber.</div>`; return; }
   let h = '', cur = null; let items = [];
@@ -417,7 +448,7 @@ function initSearch() {
     if (t.length < 2) { res.hidden = true; return; }
     const hits = [...D.provList.filter(p => p.name.toLowerCase().includes(t)).map(p => ({ n: p.name, s: 'Provinsi', f: () => go('prov', p.code) })),
       ...D.kabAll.filter(k => k.n.toLowerCase().includes(t)).map(k => ({ n: k.n, s: k.pname, f: () => go('kab', k.prov, k.id) }))].slice(0, 9);
-    hits.forEach(h => { const li = el('li'), b = el('button', '', `<span>${esc(h.n)}</span><small>${esc(h.s)}</small>`); b.onclick = () => { h.f(); q.value = ''; res.hidden = true; $('#top').scrollIntoView(); }; li.appendChild(b); res.appendChild(li); });
+    hits.forEach(h => { const li = el('li'), b = el('button', '', `<span>${esc(h.n)}</span><small>${esc(h.s)}</small>`); b.onclick = () => { S.page = 'dash'; h.f(); q.value = ''; res.hidden = true; }; li.appendChild(b); res.appendChild(li); });
     if (!hits.length) res.appendChild(el('li', 'muted small', '<span style="padding:9px 10px;display:block">Tidak ditemukan</span>'));
     res.hidden = false;
   };
@@ -426,10 +457,7 @@ function initSearch() {
   document.addEventListener('click', e => { if (!e.target.closest('.search')) res.hidden = true; });
 }
 function initNav() {
-  const links = [...document.querySelectorAll('[data-nav]')];
-  const secs = links.map(a => $(a.getAttribute('href')));
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-35% 0px -55% 0px' });
-  secs.forEach(s => s && io.observe(s));
+  document.querySelectorAll('[data-nav]').forEach(a => a.onclick = e => { e.preventDefault(); openPage(a.dataset.nav); });
 }
 
 /* ---------- start ---------- */
@@ -440,7 +468,7 @@ function initNav() {
     return;
   }
   try { await load(); } catch (e) { $('#mapmsg').textContent = 'Gagal memuat data: ' + e.message; return; }
-  initMap(); initSearch(); initNav();
+  initMap(); initFilter(); initSearch(); initNav();
   window.addEventListener('hashchange', () => onRoute(false));
   await onRoute(true);
 })();
